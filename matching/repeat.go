@@ -1,16 +1,16 @@
 package matching
 
 import (
-	"github.com/dlclark/regexp2"
+	"github.com/dlclark/regexp2/v2"
 	"github.com/trustelem/zxcvbn/match"
 	"github.com/trustelem/zxcvbn/scoring"
 )
 
 type repeatMatch struct{}
 
-var greedy = regexp2.MustCompile(`(.+)\1+`, 0)
-var lazy = regexp2.MustCompile(`(.+?)\1+`, 0)
-var lazyAnchored = regexp2.MustCompile(`^(.+?)\1+$`, 0)
+var greedy = regexp2.MustCompile(`(.+)\1+`, regexp2.None)
+var lazy = regexp2.MustCompile(`(.+?)\1+`, regexp2.None)
+var lazyAnchored = regexp2.MustCompile(`^(.+?)\1+$`, regexp2.None)
 
 func runeToStringIndex(index int, password string) int {
 	runes := 0
@@ -37,7 +37,7 @@ func (repeatMatch) Matches(password string) []*match.Match {
 
 		var rmatch *regexp2.Match
 		var baseToken string
-		if greedyMatch.Captures[0].Length > lazyMatch.Captures[0].Length {
+		if greedyMatch.Captures[0].RuneLength > lazyMatch.Captures[0].RuneLength {
 			// greedy beats lazy for 'aabaab'
 			//   greedy: [aabaab, aab]
 			//   lazy:   [aa,     a]
@@ -59,8 +59,8 @@ func (repeatMatch) Matches(password string) []*match.Match {
 		// FindStringMatchStartingAt takes an index into the string (basically an offset
 		// into a byte array). rmatch indices will be rune offsets and so need to be converted
 		// to string offsets
-		i := runeToStringIndex(rmatch.Index, password)
-		j := runeToStringIndex(rmatch.Index+rmatch.Captures[0].Length-1, password)
+		i := runeToStringIndex(rmatch.RuneIndex, password)
+		j := runeToStringIndex(rmatch.RuneIndex+rmatch.Captures[0].RuneLength-1, password)
 
 		// recursively match and score the base string
 		baseAnalysis := scoring.MostGuessableMatchSequence(
@@ -76,7 +76,7 @@ func (repeatMatch) Matches(password string) []*match.Match {
 			BaseToken:   baseToken,
 			BaseGuesses: baseAnalysis.Guesses,
 			BaseMatches: baseAnalysis.Sequence,
-			RepeatCount: rmatch.Captures[0].Length / len(baseToken),
+			RepeatCount: rmatch.Captures[0].RuneLength / len(baseToken),
 		})
 		lastIndex = j + 1
 
