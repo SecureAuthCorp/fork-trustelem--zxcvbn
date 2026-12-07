@@ -3,7 +3,7 @@ package matching
 import (
 	"strconv"
 
-	"github.com/dlclark/regexp2"
+	"github.com/dlclark/regexp2/v2"
 	"github.com/trustelem/zxcvbn/internal/mathutils"
 	"github.com/trustelem/zxcvbn/match"
 	"github.com/trustelem/zxcvbn/scoring"
@@ -39,9 +39,9 @@ var dateSplits = map[int][]struct{ k, l int }{
 }
 
 var maybeDateNoSeparator = regexp2.MustCompile(
-	`^\d{4,8}$`, 0)
+	`^\d{4,8}$`, regexp2.None)
 var maybeDateWithSeparator = regexp2.MustCompile(
-	`^(\d{1,4})([\s/\\_.-])(\d{1,2})\2(\d{1,4})$`, 0)
+	`^(\d{1,4})([\s/\\_.-])(\d{1,2})\2(\d{1,4})$`, regexp2.None)
 
 // a "date" is recognized as:
 //   any 3-tuple that starts or ends with a 2- or 4-digit year,
